@@ -6,7 +6,7 @@ rule fastp_PARIS_trim_adapter:
     input:
         r1 = lambda wc: samples.loc[wc.sample, "r1"]
     output:
-        r1 = "results/fastp/{sample}_trim_adapter.fastq.gz",
+        r1 = temp("results/fastp/{sample}_trim_adapter.fastq.gz"),
         json = "results/fastp/{sample}_trim_adapter.json",
         html = "results/fastp/{sample}_trim_adapter.html"
     threads:
@@ -35,7 +35,7 @@ rule fastp_PARIS_dedup:
     input:
         r1 = rules.fastp_PARIS_trim_adapter.output.r1
     output:
-        r1 = "results/fastp/{sample}_dedup.fastq.gz",
+        r1 = temp("results/fastp/{sample}_dedup.fastq.gz"),
         json = "results/fastp/{sample}_dedup.json",
         html = "results/fastp/{sample}_dedup.html"
     threads:
@@ -66,7 +66,7 @@ rule fastp_PARIS_trim_umi:
     input:
         r1 = rules.fastp_PARIS_dedup.output.r1
     output:
-        r1 = "results/fastp/{sample}.fastq.gz",
+        r1 = temp("results/fastp/{sample}.fastq.gz"),
         json = "results/fastp/{sample}_fastp.json",
         html = "results/fastp/{sample}_fastp.html"
     params:
@@ -100,7 +100,7 @@ rule fastp_PARIS2_SPLASH_LIGRseq:
     input:
         r1 = lambda wc: samples.loc[wc.sample, "r1"]
     output:
-        r1 = "results/fastp/{sample}.fastq.gz",
+        r1 = temp("results/fastp/{sample}.fastq.gz"),
         json = "results/fastp/{sample}_fastp.json",
         html = "results/fastp/{sample}_fastp.html"
     params:
@@ -133,7 +133,7 @@ rule fastp_KARRseq:
         r1 = lambda wc: samples.loc[wc.sample, "r1"],
         r2 = lambda wc: samples.loc[wc.sample, "r2"]
     output:
-        merged = "results/fastp/{sample}_merged.fastq.gz",
+        merged = temp("results/fastp/{sample}_merged.fastq.gz"),
         json = "results/fastp/{sample}_fastp.json",
         html = "results/fastp/{sample}_fastp.html"
     params:
@@ -168,7 +168,7 @@ rule fastp_RICseq:
         r1 = lambda wc: samples.loc[wc.sample, "r1"],
         r2 = lambda wc: samples.loc[wc.sample, "r2"]
     output:
-        merged = "results/fastp/{sample}_merged.fastq.gz",
+        merged = temp("results/fastp/{sample}_merged.fastq.gz"),
         json = "results/fastp/{sample}_fastp.json",
         html = "results/fastp/{sample}_fastp.html"
     params:

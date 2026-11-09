@@ -43,8 +43,8 @@ rule STAR_align_PARIS2_snoKARRseq_SPLASH_LIGRseq:
         fq = get_star_input,
         idx = rules.STAR_index.output.genome
     output:
-        bam = "results/star/{sample}/{sample}_Aligned.out.bam",
-        chim_junc = "results/star/{sample}/{sample}_Chimeric.out.junction",
+        bam = temp("results/star/{sample}/{sample}_Aligned.out.bam"),
+        chim_junc = temp("results/star/{sample}/{sample}_Chimeric.out.junction"),
         log_final = "results/star/{sample}/{sample}_Log.final.out",
         gene_counts = "results/star/{sample}/{sample}_ReadsPerGene.out.tab",
         sj = "results/star/{sample}/{sample}_SJ.out.tab"
@@ -106,8 +106,8 @@ rule STAR_align_PARIS_KARRseq:
         fq = get_star_input,
         idx = rules.STAR_index.output.genome
     output:
-        bam = "results/star/{sample}/{sample}_Aligned.out.bam",
-        chim_junc = "results/star/{sample}/{sample}_Chimeric.out.junction",
+        bam = temp("results/star/{sample}/{sample}_Aligned.out.bam"),
+        chim_junc = temp("results/star/{sample}/{sample}_Chimeric.out.junction"),
         log_final = "results/star/{sample}/{sample}_Log.final.out",
         gene_counts = "results/star/{sample}/{sample}_ReadsPerGene.out.tab",
         sj = "results/star/{sample}/{sample}_SJ.out.tab"
@@ -168,8 +168,8 @@ rule STAR_align_RICseq:
         fq = get_star_input,
         idx = rules.STAR_index.output.genome
     output:
-        bam = "results/star/{sample}/{sample}_Aligned.out.bam",
-        chim_junc = "results/star/{sample}/{sample}_Chimeric.out.junction",
+        bam = temp("results/star/{sample}/{sample}_Aligned.out.bam"),
+        chim_junc = temp("results/star/{sample}/{sample}_Chimeric.out.junction"),
         log_final = "results/star/{sample}/{sample}_Log.final.out",
         gene_counts = "results/star/{sample}/{sample}_ReadsPerGene.out.tab",
         sj = "results/star/{sample}/{sample}_SJ.out.tab"
