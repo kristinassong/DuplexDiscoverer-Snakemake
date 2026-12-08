@@ -1,6 +1,14 @@
 # Genome
 genome_gtf: /home/kris98/projects/def-scottmic/kris98/annotation_datasets/Homo_sapiens.GRCh38.110_snoRNAs_tRNAs.gtf
 genome_fasta: /home/kris98/projects/def-scottmic/kris98/annotation_datasets/Homo_sapiens.GRCh38.110.dna.primary_assembly.fa
+rdna_fasta: resources/rDNA_KY962518.1.fa # human rDNA repeat unit (GenBank KY962518.1), added to the STAR index as contig "rDNA" so rRNA reads align there and not to rRNA-like fragments in the genome
+# rDNA mask: the 45S region of rdna_fasta plus its rRNA-like copies in the genome
+# reads whose best placement has an arm on the mask go to the rRNA junction file
+rdna_mask_region: "1-13332"   # 45S pre-rRNA in KY962518.1 (5'ETS..3'ETS); the IGS has Alu repeats
+rdna_mask_exclude: "6081-6189" # MER45C repeat in ITS-1
+rdna_mask_min_len: 50
+rdna_mask_min_pident: 90
+rdna_mask_min_frac: 0.5        # an arm is rRNA if >= this fraction of it lies on the mask
 
 # Samples
 sra_ids: resources/hg38_sra_ids.txt # SRA run download links from SRA explorer
@@ -8,11 +16,23 @@ samples: resources/hg38_samples.txt # sample metadata table
 
 # STAR parameters
 sjdb_overhang: 288
-snorna_bed: resources/snoFlake_sno.bed # snoRNAs to be included in the snoRNA-RNA interaction output
+snorna_bed: resources/snoFlake_sno.bed # junction filter: keep chimeras with an arm on these snoRNAs (padded by snorna_pad)
 
 # DuplexDiscovereR parameters
 collapse_n_inter: 5
 gap_collapse_similar: 2
 compute_p_values: false
-trim_alignments: true
+trim_alignments: false  # true: cluster on the trim_length nt next to the junction instead of the full arms
 trim_length: 40
+
+# IntaRNA base-pairing filter
+partner_biotypes: [protein_coding]
+proximity_protocols: [KARRseq, snoKARRseq, RICseq] # their DGs are filtered by intarna_min_bp
+intarna_min_bp: 5
+filter_min_reads: 5       # after merging, snoRNA_interactions_filtered.tsv keeps n_reads >= this
+intarna_no_seed: true     # true: no seed helix required (IntaRNA default needs 7 consecutive bp)
+intarna_out_max_e: 999    # report hybrids with E < this
+
+# Cross-sample merging (aggregate_interactions), seed-based: every member must
+# overlap the highest-read DG of its entry on BOTH arms by >= merge_min_frac of the shorter arm.
+merge_min_frac: 0.5

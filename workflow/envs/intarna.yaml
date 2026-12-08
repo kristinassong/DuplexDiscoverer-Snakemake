@@ -1,0 +1,8 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - intarna=3.4.1
+  - python>=3.10
+  - pandas
+  - pyfaidx

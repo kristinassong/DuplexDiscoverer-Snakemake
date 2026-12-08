@@ -1,4 +1,7 @@
-# Load libraries
+log_con <- file(snakemake@log[[1]], open = "wt")
+sink(log_con, type = "output")
+sink(log_con, type = "message")
+
 library(DuplexDiscovereR)
 library(rtracklayer)
 library(GenomicRanges)
@@ -155,22 +158,65 @@ SpliceJncGR <- GRanges(
 
 # Run DuplexDiscovereR
 message("[", sample, "] Running DuplexDiscovereR (lib_type=", lib_type, ")")
-result <- DuplexDiscovereR::runDuplexDiscoverer(
-  data = ChimOutJunc,
-  junctions_gr = SpliceJncGR,
-  anno_gr = GeneAnnoGR,
-  df_counts = GeneCounts,
-  sample_name = sample,
-  lib_type = lib_type,
-  table_type = "STAR",
-  fafile = NULL,
-  collapse_n_inter = as.integer(snakemake@params[["collapse_n_inter"]]),
-  gap_collapse_similar = as.integer(snakemake@params[["gap_collapse_similar"]]),
-  compute_p_values = as.logical(snakemake@params[["compute_p_values"]]),
-  min_arm_len = as.integer(snakemake@params[["min_arm_len"]]),
-  trim_alignments = as.logical(snakemake@params[["trim_alignments"]]),
-  trim_length = as.integer(snakemake@params[["trim_length"]])
-)
+run_dd <- function(n_inter) {
+  DuplexDiscovereR::runDuplexDiscoverer(
+    data = ChimOutJunc,
+    junctions_gr = SpliceJncGR,
+    anno_gr = GeneAnnoGR,
+    df_counts = GeneCounts,
+    sample_name = sample,
+    lib_type = lib_type,
+    table_type = "STAR",
+    fafile = NULL,
+    collapse_n_inter = n_inter,
+    gap_collapse_similar = as.integer(snakemake@params[["gap_collapse_similar"]]),
+    compute_p_values = as.logical(snakemake@params[["compute_p_values"]]),
+    min_arm_len = as.integer(snakemake@params[["min_arm_len"]]),
+    trim_alignments = as.logical(snakemake@params[["trim_alignments"]]),
+    trim_length = as.integer(snakemake@params[["trim_length"]])
+  )
+}
+
+# Small samples: when no two (collapsed) reads overlap, runDuplexDiscoverer
+# stops with "Global clustering cannot be called ..." instead of returning no
+# DGs. Retry without the similar-read collapse.
+# if there is still nothing to cluster, the sample has no DGs.
+is_no_dg_error <- function(e) grepl("Global clustering cannot", conditionMessage(e), fixed = TRUE)
+n_inter <- as.integer(snakemake@params[["collapse_n_inter"]])
+result <- tryCatch(run_dd(n_inter), error = function(e) {
+  if (!is_no_dg_error(e)) stop(e)
+  if (n_inter == 0L) return(NULL)
+  message("[", sample, "] no overlapping reads to cluster; retrying with collapse_n_inter = 0")
+  tryCatch(run_dd(0L), error = function(e2) {
+    if (!is_no_dg_error(e2)) stop(e2)
+    NULL
+  })
+})
+
+if (is.null(result)) {
+  # no DGs: write empty outputs with the usual columns so IntaRNA and aggregation carry on
+  message("[", sample, "] no duplex groups found (", nrow(ChimOutJunc),
+          " chimeric reads); writing empty outputs")
+  meta_cols <- list(n_reads = integer(), dg_id = character(), score = numeric(),
+                    gene_id.A = character(), gene_id.B = character(),
+                    gene_name.A = character(), gene_name.B = character(),
+                    gene_type.A = character(), gene_type.B = character(),
+                    ambig.A = logical(), ambig.B = logical(),
+                    ambig_list.A = character(), ambig_list.B = character(),
+                    cis = logical(), gene_count.A = numeric(), gene_count.B = numeric())
+  dg_empty <- InteractionSet::GInteractions(GRanges(), GRanges(), mode = "strict")
+  mcols(dg_empty) <- S4Vectors::DataFrame(meta_cols, check.names = FALSE)
+  dg_df_empty <- data.table(chromA = character(), startA = integer(), endA = integer(),
+                            strandA = character(), chromB = character(), startB = integer(),
+                            endB = integer(), strandB = character())
+  dg_df_empty <- cbind(dg_df_empty, as.data.table(meta_cols), sample = character())
+  fwrite(dg_df_empty, file = dg_file, sep = "\t")
+  fwrite(data.table(sample_name = sample, n_reads_input = nrow(ChimOutJunc), n_dgs = 0L),
+         file = stats_file, sep = "\t")
+  saveRDS(dg_empty, file = rds_file)
+  message("[", sample, "] Done (no DGs)")
+  quit(save = "no", status = 0)
+}
 
 # Extract results using accessors
 message("[", sample, "] Extracting results")

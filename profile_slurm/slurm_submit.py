@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
 
-"""
-Adapted from https://bitbucket.org/snakemake/snakemake/issues/28/clustering-jobs-with-snakemake
-Launch with :
-snakemake -j 999 --use-conda --immediate-submit --notemp --cluster-config cluster.json --cluster 'python3 workflow/scripts/slurmSubmit.py {dependencies}'
-"""
-
 import os
 import sys
 

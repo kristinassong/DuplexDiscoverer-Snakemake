@@ -1,5 +1,6 @@
 jobs: 999
 use-conda: True
+use-envmodules: True
 immediate-submit: True
 latency-wait: 60
 notemp: True

@@ -1,9 +1,9 @@
-# Snakemake stuff
 .snakemake/
-resources/CoCo/
-resources/correct*
-resources/fastq/
-resources/genome_rna.fa
-resources/icSHAPE/
-resources/preprocessed_fastq/
+resources/data/
+resources/DuplexDiscovereR/
+resources/.duplexdiscoverer_installed
+resources/genome_fasta.fai
+resources/rDNA*
+resources/snoRNA_padded.bed
 results/
+workflow/scripts/__pycache__/

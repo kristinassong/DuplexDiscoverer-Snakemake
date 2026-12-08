@@ -19,18 +19,10 @@ ligrseq_samples = samples[samples["protocol"]=="LIGRseq"].index
 
 REVERSE_STRANDED = set(karr_samples) | set(snokarr_samples) | set(ricseq_samples)
 
-HIGH_MEM = {
-    "LIGRseq_hg38_SRR3361017",
-    "PARIS2_hg38_SRR11951629",
-    "snoKARRseq_hg38_SRR28378912",
-    "snoKARRseq_hg38_SRR28378913",
-    "snoKARRseq_hg38_SRR28378919",
-    "snoKARRseq_hg38_SRR28378922",
-    "snoKARRseq_hg38_SRR28378923",
-}
-NORMAL_MEM = [s for s in samples.index if s not in HIGH_MEM]
+# proximity-ligation samples whose DGs are filtered with IntaRNA num. of base pairs
+proximity_samples = samples[samples["protocol"].isin(config.get("proximity_protocols", []))].index
 
-include: "rules/download.smk" # download FASTQ files via wget (faster but need to get url from SRA explorer)
+include: "rules/download.smk"
 include: "rules/preprocessing.smk"
 include: "rules/mapping.smk"
 include: "rules/clustering.smk"
@@ -38,17 +30,17 @@ include: "rules/clustering.smk"
 
 rule all:
     input:
-        ### STEP 1 ###
-        # Download FASTQ files via wget -- profile_local
-        #"resources/data/download_status.txt",
-        ### STEP 2 ###
+        # Download FASTQ files
+        "resources/data/download_status.txt",
         # Preprocess FASTQ files
         # SE samples
-        #expand("results/fastp/{sample}.fastq.gz", sample=se_samples),
+        expand("results/fastp/{sample}.fastq.gz", sample=se_samples),
         # PE samples
-        #expand("results/fastp/{sample}_merged.fastq.gz", sample=pe_samples),
+        expand("results/fastp/{sample}_merged.fastq.gz", sample=pe_samples),
         # MultiQC
         "results/multiqc/multiqc_report.html",
         # DuplexDiscovereR
         expand("results/duplexdiscoverer/{sample}/{sample}_dgs.tsv", sample=samples.index),
-        "results/duplexdiscoverer/merged/snoRNA_interactions_merged.tsv"
+        # IntaRNA scores
+        expand("results/intarna/{sample}/{sample}_intarna.tsv", sample=samples.index),
+        "results/interactions/snoRNA_interactions_merged.tsv",
