@@ -108,6 +108,7 @@ rule aggregate_interactions:
     params:
         samples   = list(samples.index),
         protocols = list(samples["protocol"]),
+        cell_types = list(samples["cell_type"].fillna("NA")) if "cell_type" in samples.columns else ["NA"] * len(samples),
         min_reads   = config.get("filter_min_reads", 5),
         partner     = config["partner_biotypes"],
         proximity_samples = list(proximity_samples),

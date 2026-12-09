@@ -38,13 +38,15 @@ library(data.table)
 rds_files <- as.character(snakemake@input[["rds"]])
 sample_names <- as.character(snakemake@params[["samples"]])
 protocols <- as.character(snakemake@params[["protocols"]])
+cell_types <- as.character(snakemake@params[["cell_types"]])
 min_reads <- as.integer(snakemake@params[["min_reads"]])
 merge_min_frac <- as.numeric(snakemake@params[["merge_min_frac"]])
 
 stopifnot(
   "samples/protocols length mismatch" =
     length(rds_files) == length(sample_names) &&
-    length(rds_files) == length(protocols)
+    length(rds_files) == length(protocols) &&
+    length(rds_files) == length(cell_types)
 )
 
 ch <- function(x) as.character(x)
@@ -135,6 +137,7 @@ if (any(n_dg == 0)) {
   gi_list      <- gi_list[nonempty]
   sample_names <- sample_names[nonempty]
   protocols    <- protocols[nonempty]
+  cell_types   <- cell_types[nonempty]
 }
 stopifnot("no sample has any DG left" = length(gi_list) > 0)
 
@@ -159,7 +162,7 @@ pool <- rbindlist(lapply(seq_along(gi_list), function(i) {
              # DuplexDiscovereR's per-sample annotation of each arm
              gidA = ch(m$gene_id.A), gnA = ch(m$gene_name.A), gtA = ch(m$gene_type.A),
              gidB = ch(m$gene_id.B), gnB = ch(m$gene_name.B), gtB = ch(m$gene_type.B),
-             sample = sample_names[i], protocol = protocols[i],
+             sample = sample_names[i], protocol = protocols[i], cell_type = cell_types[i],
              n_reads = as.integer(m$n_reads),
              # IntaRNA hybrid
              snoS = m$sno_site_s, snoE = m$sno_site_e,
@@ -240,7 +243,9 @@ agg <- pool[, {
     n_samples         = uniqueN(sample),
     n_protocols       = uniqueN(protocol),
     protocols         = paste(sort(unique(protocol)), collapse = ","),
-    reads_by_protocol = paste(sprintf("%s:%d", bp$protocol, bp$v), collapse = ";"))
+    reads_by_protocol = paste(sprintf("%s:%d", bp$protocol, bp$v), collapse = ";"),
+    n_cell_types      = uniqueN(cell_type),
+    cell_types        = paste(sort(unique(cell_type)), collapse = ","))
 }, keyby = idx]
 stopifnot(identical(agg$idx, seq_len(k)))
 
@@ -289,6 +294,8 @@ slim <- data.table(
   n_protocols   = agg$n_protocols,
   protocols     = agg$protocols,
   reads_by_protocol = agg$reads_by_protocol,
+  n_cell_types  = agg$n_cell_types,
+  cell_types    = agg$cell_types,
   left_site_start  = sd$snoS,
   left_site_end    = sd$snoE,
   right_site_start = sd$pcS,

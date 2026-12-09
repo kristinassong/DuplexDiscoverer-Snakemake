@@ -105,6 +105,7 @@ The left arm is always the snoRNA; the right arm is the partner. Coordinates are
 | `n_samples`, `n_protocols` | Number of supporting samples and protocols |
 | `protocols` | Supporting protocols |
 | `reads_by_protocol` | Read count per protocol (`protocol:reads;...`) |
+| `n_cell_types`, `cell_types` | Number and list of supporting cell types |
 | `left_site_start`, `left_site_end` | IntaRNA binding site on the snoRNA |
 | `right_site_start`, `right_site_end` | IntaRNA binding site on the partner |
 | `n_bp` | Predicted intermolecular base pairs |
