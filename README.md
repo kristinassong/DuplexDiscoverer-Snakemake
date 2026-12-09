@@ -71,15 +71,6 @@ All other parameters are set and commented in `config/config.yaml`. The ones mos
 
 In `profile_slurm/cluster_config.yaml`, replace `account` and `mail-user` under `__default__` with your own SLURM account and email. Per-rule CPU, memory and time requests are set in the same file.
 
-### 5. Other organisms (e.g. mouse)
-
-In `config/config.yaml`, change:
-- `genome_fasta`, `genome_gtf` and `snorna_bed` to that organism's files (snoRNA gene IDs must match the GTF)
-- `rdna_fasta` to its rDNA repeat unit, and `rdna_mask_region` / `rdna_mask_exclude` to the 45S region and any repeats to exclude in it
-- `sjdb_overhang` to the maximum read length − 1
-
-Chromosome names must be Ensembl style (`1`, `X`, `MT`, not `chr1`).
-
 ## Running the workflow
 
 From the repository root:
