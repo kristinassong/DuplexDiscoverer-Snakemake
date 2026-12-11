@@ -28,7 +28,7 @@ trim_length: 40
 # IntaRNA base-pairing filter
 partner_biotypes: [protein_coding]
 proximity_protocols: [KARRseq, snoKARRseq, RICseq] # their DGs are filtered by intarna_min_bp
-intarna_min_bp: 5
+intarna_min_bp: 10
 filter_min_reads: 5       # after merging, snoRNA_interactions_filtered.tsv keeps n_reads >= this
 intarna_no_seed: true     # true: no seed helix required (IntaRNA default needs 7 consecutive bp)
 intarna_out_max_e: 999    # report hybrids with E < this
